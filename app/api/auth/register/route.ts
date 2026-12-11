@@ -2,9 +2,12 @@ import { createSession, sessionCookie } from '@/lib/auth';
 import { bugOn } from '@/lib/bugs';
 import { query } from '@/lib/db';
 import { ApiError, handler, json, readJson, validationError } from '@/lib/http';
+import { clientIp, hit, rateLimitBypassed } from '@/lib/rate-limit';
 import { EMAIL_RE, isNonEmptyString } from '@/lib/validation';
 
 export const POST = handler(async (req: Request) => {
+  // Máx. 10 registros por IP cada 10 minutos.
+  if (!rateLimitBypassed(req)) await hit(`register:${clientIp(req)}`, 600, 10);
   const body = await readJson(req);
   const { email, password, fullName } = body as Record<string, unknown>;
   const errors: Record<string, string> = {};
@@ -23,7 +26,7 @@ export const POST = handler(async (req: Request) => {
 
   const [user] = await query<{ id: number; email: string; full_name: string; role: string }>(
     `INSERT INTO users (email, password_hash, full_name)
-     VALUES ($1, crypt($2, gen_salt('bf', 8)), $3)
+     VALUES ($1, crypt($2, gen_salt('bf', 10)), $3)
      RETURNING id, email, full_name, role`,
     [normalized, password, (fullName as string).trim()],
   );

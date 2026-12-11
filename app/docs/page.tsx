@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 
-const CDN = 'https://unpkg.com/swagger-ui-dist@5';
+// Servido desde nuestro dominio (scripts/copy-swagger.mjs), no desde un CDN externo.
+const CDN = '/swagger-ui';
 
 declare global {
   interface Window { SwaggerUIBundle?: (opts: Record<string, unknown>) => void }

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { query } from './db';
 import { ApiError } from './http';
 
@@ -10,6 +10,16 @@ export interface User {
   email: string;
   full_name: string;
   role: 'customer' | 'admin';
+}
+
+/** En la base sólo se guarda el SHA-256 del token: si se filtra la tabla sessions, no sirve para entrar. */
+export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
+
+/** Comparación en tiempo constante (para tokens secretos). */
+export function safeEqual(a: string, b: string) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
 }
 
 export function tokenFrom(req: Request): string | null {
@@ -27,7 +37,7 @@ export async function currentUser(req: Request): Promise<User | null> {
     `SELECT u.id, u.email, u.full_name, u.role
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token = $1 AND s.expires_at > now() AND u.is_locked = FALSE`,
-    [token],
+    [hashToken(token)],
   );
   return rows[0] ?? null;
 }
@@ -48,7 +58,7 @@ export async function createSession(userId: number) {
   const token = randomBytes(24).toString('hex');
   await query(
     `INSERT INTO sessions (token, user_id, expires_at) VALUES ($1, $2, now() + ($3 || ' hours')::interval)`,
-    [token, userId, String(SESSION_HOURS)],
+    [hashToken(token), userId, String(SESSION_HOURS)],
   );
   return token;
 }

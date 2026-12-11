@@ -16,7 +16,8 @@ export const json = (data: unknown, status = 200, headers?: HeadersInit) =>
 
 export function errorResponse(err: unknown) {
   if (err instanceof ApiError) {
-    return json({ error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) } }, err.status);
+    const headers = err.status === 429 && err.details?.retryAfter ? { 'Retry-After': String(err.details.retryAfter) } : undefined;
+    return json({ error: { code: err.code, message: err.message, ...(err.details ? { details: err.details } : {}) } }, err.status, headers);
   }
   console.error(err);
   return json({ error: { code: 'INTERNAL_ERROR', message: 'Error interno del servidor' } }, 500);
