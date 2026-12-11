@@ -1,15 +1,17 @@
 -- seed.sql — datos semilla. Borra TODO y vuelve a un estado conocido.
 -- Se usa con: npm run db:seed  |  npm run db:reset  |  POST /api/admin/reset
 TRUNCATE inventory_movements, order_items, orders, cart_items, carts,
-         coupons, products, categories, sessions, users
+         coupons, products, categories, sessions, users, rate_limits
 RESTART IDENTITY CASCADE;
 
--- Usuarios (contraseñas con bcrypt vía pgcrypto)
+-- Usuarios (contraseñas con bcrypt vía pgcrypto).
+-- El admin nace con una contraseña aleatoria imposible de adivinar: la real se toma de la
+-- variable de entorno ADMIN_PASSWORD (scripts/seed.mjs y POST /api/admin/reset la aplican).
 INSERT INTO users (email, password_hash, full_name, role, is_locked) VALUES
-  ('admin@qa.test',     crypt('Admin123!',    gen_salt('bf', 8)), 'Admin QA',        'admin',    FALSE),
-  ('ana@qa.test',       crypt('Password123!', gen_salt('bf', 8)), 'Ana Tester',      'customer', FALSE),
-  ('luis@qa.test',      crypt('Password123!', gen_salt('bf', 8)), 'Luis Automation', 'customer', FALSE),
-  ('bloqueado@qa.test', crypt('Password123!', gen_salt('bf', 8)), 'Usuario Bloqueado','customer', TRUE);
+  ('admin@qa.test',     crypt(gen_random_uuid()::text, gen_salt('bf', 10)), 'Admin QA',        'admin',    FALSE),
+  ('ana@qa.test',       crypt('Password123!', gen_salt('bf', 10)), 'Ana Tester',      'customer', FALSE),
+  ('luis@qa.test',      crypt('Password123!', gen_salt('bf', 10)), 'Luis Automation', 'customer', FALSE),
+  ('bloqueado@qa.test', crypt('Password123!', gen_salt('bf', 10)), 'Usuario Bloqueado','customer', TRUE);
 
 INSERT INTO categories (slug, name) VALUES
   ('electronica', 'Electrónica'),

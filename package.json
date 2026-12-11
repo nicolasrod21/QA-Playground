@@ -4,9 +4,11 @@
   "private": true,
   "description": "Tienda online de práctica para QA: UI, API REST, SQL e integración, con bugs intencionales activables.",
   "scripts": {
+    "predev": "node scripts/copy-swagger.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-swagger.mjs",
     "build": "next build",
-    "vercel-build": "node scripts/migrate.mjs && node scripts/seed.mjs --if-empty && next build",
+    "vercel-build": "node scripts/copy-swagger.mjs && node scripts/migrate.mjs && node scripts/seed.mjs --if-empty && next build",
     "start": "next start",
     "lint": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
@@ -20,7 +22,8 @@
     "next": "^16.5.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "swagger-ui-dist": "5.36.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

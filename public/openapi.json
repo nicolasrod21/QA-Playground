@@ -482,8 +482,26 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "TOO_MANY_REQUESTS. Incluye el header Retry-After (segundos). Se omite con X-Reset-Token = RESET_TOKEN.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Rate limit: Máx. 10 registros por IP cada 10 minutos."
       }
     },
     "/api/auth/login": {
@@ -563,8 +581,26 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "TOO_MANY_REQUESTS. Incluye el header Retry-After (segundos). Se omite con X-Reset-Token = RESET_TOKEN.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
-        }
+        },
+        "description": "Rate limit: Máx. 20 logins fallidos por IP cada 5 minutos."
       }
     },
     "/api/auth/logout": {

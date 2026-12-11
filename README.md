@@ -74,7 +74,8 @@ También puedes usar Postgres local en vez de Neon: `DATABASE_URL=postgres://usu
    | Nombre | Valor | Obligatoria |
    |---|---|---|
    | `DATABASE_URL` | la cadena de Neon del paso 1 | Sí |
-   | `RESET_TOKEN` | una contraseña larga inventada por ti | Opcional (para resetear la base desde CI) |
+   | `ADMIN_PASSWORD` | contraseña del usuario `admin@qa.test` (inventa una larga, 12+ caracteres) | Sí, si quieres usar el admin |
+   | `RESET_TOKEN` | una contraseña larga inventada por ti | Opcional (para resetear la base desde CI y saltarse el rate limit) |
    | `QA_BUGS_DEFAULT` | ids de bugs separados por coma, o `all` | Opcional |
 4. Pulsa **Deploy**.
 
@@ -92,8 +93,10 @@ Comprueba que funciona en `https://<tu-proyecto>.vercel.app/api/health` → `{"s
 |---|---|---|
 | `ana@qa.test` | `Password123!` | cliente |
 | `luis@qa.test` | `Password123!` | cliente |
-| `admin@qa.test` | `Admin123!` | admin (CRUD de productos, cupones, reset) |
+| `admin@qa.test` | la de tu variable `ADMIN_PASSWORD` | admin (CRUD de productos, cupones, reset) |
 | `bloqueado@qa.test` | `Password123!` | cuenta bloqueada → `423` |
+
+> La contraseña del admin **no está en el repo**: como el sitio es público, cualquiera podría entrar como admin y borrar los datos. Se toma de `ADMIN_PASSWORD` en cada deploy, en `npm run db:seed` y en cada reset. Sin esa variable el admin queda sin contraseña utilizable.
 
 **Cupones**
 
@@ -110,6 +113,8 @@ Comprueba que funciona en `https://<tu-proyecto>.vercel.app/api/health` → `{"s
 **Tarjetas (pago simulado)**: `4111 1111 1111 1111` aprobada · `4000 0000 0000 0002` rechazada (`402`) · cualquier número que no pase Luhn → `400`.
 
 **Productos interesantes**: *Lámpara de Escritorio* (stock 1), *Webcam HD* y *Mancuernas* (agotados), *Aspiradora Robot* (inactiva, no aparece en el catálogo), *Cable USB-C* (0.99).
+
+**Rate limiting**: el login responde `429 TOO_MANY_REQUESTS` (con header `Retry-After`) tras 20 intentos fallidos por IP en 5 minutos, y el registro tras 10 registros por IP en 10 minutos. Si tus suites de CI hacen muchos logins, envía el header `X-Reset-Token: <RESET_TOKEN>` y el límite no se aplica. También es un buen caso de prueba.
 
 **Volver al estado inicial**: `POST /api/admin/reset` como admin, o con el header `X-Reset-Token: <RESET_TOKEN>`. Ideal para el `beforeAll` de tus suites.
 

@@ -7,5 +7,5 @@ export function getClient() {
     process.exit(1);
   }
   const local = /localhost|127\.0\.0\.1/.test(url);
-  return new pg.Client({ connectionString: url, ssl: local ? false : { rejectUnauthorized: false } });
+  return new pg.Client({ connectionString: url, ssl: local ? false : { rejectUnauthorized: true } });
 }

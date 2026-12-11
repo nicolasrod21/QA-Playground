@@ -11,7 +11,7 @@ function createPool() {
   const local = /localhost|127\.0\.0\.1/.test(url);
   return new Pool({
     connectionString: url,
-    ssl: local ? false : { rejectUnauthorized: false },
+    ssl: local ? false : { rejectUnauthorized: true },
     max: 5,
     idleTimeoutMillis: 10_000,
   });
